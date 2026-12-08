@@ -1,0 +1,1090 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Briqueterie Manager</title>
+<meta name="theme-color" content="#0d0720"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:dark;--bg:#0d0720;--cd:rgba(255,255,255,.065);--ink:#f2edff;--mu:#a99fcf;--ln:rgba(255,255,255,.11);--vi:#8b5cf6;--tq:#2dd4bf;--pk:#f472b6;--no:#fb7185;--sh:0 10px 30px rgba(0,0,0,.35);--ft:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+[hidden]{display:none!important}
+*,*:before,*:after{box-sizing:border-box}
+html{background:var(--bg);scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color:var(--ink);font:15px/1.5 var(--ft);-webkit-tap-highlight-color:transparent}
+/* Lueurs d'aurore : dégradés radiaux animés par transform (léger, sans flou coûteux) */
+body::before,body::after{content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none;will-change:transform}
+body::before{background:radial-gradient(38% 32% at 22% 18%,rgba(139,92,246,.55),transparent 70%),radial-gradient(30% 26% at 82% 30%,rgba(45,212,191,.30),transparent 70%);animation:drift 24s ease-in-out infinite alternate}
+body::after{background:radial-gradient(34% 30% at 78% 85%,rgba(244,114,182,.35),transparent 70%),radial-gradient(30% 26% at 12% 80%,rgba(45,212,191,.22),transparent 70%);animation:drift2 30s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(7%,9%,0) scale(1.15) rotate(8deg)}}
+@keyframes drift2{to{transform:translate3d(-8%,-7%,0) scale(1.2) rotate(-10deg)}}
+h1,h2,h3{font-family:var(--ft);margin:0}main{max-width:640px;margin:auto;padding-bottom:120px}.in{padding:0 16px}
+.hero{position:relative;overflow:hidden;background:linear-gradient(145deg,rgba(139,92,246,.62),rgba(45,212,191,.30));border:1px solid rgba(255,255,255,.16);border-top:0;color:#fff;padding:22px 18px 20px;border-radius:0 0 32px 32px;box-shadow:var(--sh)}
+.hero::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.16),transparent);transform:skewX(-18deg);animation:sheen 7s ease-in-out infinite;pointer-events:none}
+@keyframes sheen{0%,55%{transform:skewX(-18deg) translateX(0)}100%{transform:skewX(-18deg) translateX(480%)}}
+.hero p{margin:0;opacity:.85;font-size:13px}
+.hero h2{font-size:38px;font-weight:700;margin:2px 0 8px;background:linear-gradient(90deg,#fff,#a7f3e8);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.wl{display:flex;flex-wrap:wrap;gap:6px}.wl span{background:rgba(255,255,255,.14);border-radius:99px;padding:3px 11px;font-size:12px}.wl b{margin-left:4px}
+.st3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}.st3 div{background:rgba(13,7,32,.35);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:10px;font-size:11px;line-height:1.3}.st3 b{display:block;font:700 20px var(--ft);font-variant-numeric:tabular-nums}
+h3{font-size:16px;margin:24px 0 10px;color:#e4dcff}.pg{font:700 24px var(--ft);padding:22px 16px 4px}
+.tl{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.tl button{background:var(--cd);border:1px solid var(--ln);border-radius:20px;box-shadow:var(--sh);padding:14px 6px 12px;color:var(--ink);font:600 12px/1.25 var(--ft);display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;transition:transform .15s}
+.tl i{font-style:normal;font-size:22px;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:rgba(255,255,255,.08)}.tl button:first-child i{background:linear-gradient(135deg,var(--vi),var(--pk))}
+.card{background:var(--cd);border-radius:20px;padding:15px;margin-bottom:12px;box-shadow:var(--sh);border:1px solid var(--ln)}.card p{margin:4px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--ln)}.row:last-child{border:0}small,.mu{color:var(--mu);font-size:12px}.x{text-decoration:line-through;opacity:.5}
+.nt{background:rgba(251,191,36,.12);color:#fde68a;border:1px solid rgba(251,191,36,.28);border-radius:16px;padding:12px 14px;margin-top:16px;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:8px 3px;border-bottom:1px solid var(--ln)}th{color:var(--mu);font-weight:600}
+button{font:inherit;cursor:pointer}
+.b{background:linear-gradient(135deg,var(--vi),var(--pk));color:#fff;border:0;border-radius:99px;padding:13px 18px;font-weight:600;box-shadow:0 6px 18px rgba(139,92,246,.4);transition:transform .15s}
+.b2{background:rgba(255,255,255,.08);color:var(--ink);border:1px solid var(--ln);border-radius:99px;padding:11px 16px;transition:transform .15s}
+.tl button:active,.b:active,.b2:active,nav button:active{transform:scale(.96)}
+.two{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.two button{flex:1 1 auto}details{margin-top:12px}summary{cursor:pointer;color:var(--mu);font-size:13px;font-weight:600}
+.tag{font-size:11px;font-weight:600;border-radius:99px;padding:3px 10px;background:rgba(251,191,36,.16);color:#fde68a}.tag.ok{background:rgba(45,212,191,.18);color:#99f6e4}.tp{display:flex;justify-content:space-between;align-items:center}
+.bar{height:8px;background:rgba(255,255,255,.09);border-radius:9px;margin:8px 0 3px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--tq),var(--vi));border-radius:9px;transform-origin:left}.bar.pay i{background:linear-gradient(90deg,var(--pk),#fbbf24)}
+nav{position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:612px;margin:auto;display:flex;background:rgba(26,18,56,.94);border-radius:24px;box-shadow:0 8px 30px rgba(0,0,0,.45);padding:6px;border:1px solid var(--ln)}
+nav button{flex:1;background:none;border:0;border-radius:18px;color:var(--mu);padding:11px 2px;font-weight:600;font-size:13px;transition:transform .15s,color .2s}nav button.on{background:linear-gradient(135deg,var(--vi),var(--pk));color:#fff}
+#sh,#lk{position:fixed;inset:0;background:rgba(6,3,16,.62);display:none;align-items:flex-end;z-index:5}#sh.on,#lk.on{display:flex}#sh.on{animation:fade .25s ease}#lk{align-items:center;background:var(--bg)}
+.sheet{background:#1a1238;border:1px solid rgba(255,255,255,.12);border-bottom:0;border-radius:28px 28px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));width:100%;max-width:640px;margin:auto;max-height:92%;overflow:auto;animation:sheetUp .45s cubic-bezier(.2,1.25,.4,1)}#lk .sheet{border-radius:28px;border-bottom:1px solid rgba(255,255,255,.12);animation:pop .4s cubic-bezier(.2,1.25,.4,1)}.sheet h2{font-size:20px;margin-bottom:6px}
+label{display:block;margin:12px 0;font-size:13px;color:var(--mu)}input,select{display:block;width:100%;margin-top:5px;padding:13px;font:inherit;font-size:16px;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid var(--ln);border-radius:14px}select option{background:#1a1238;color:#f2edff}input:focus,select:focus{outline:2px solid var(--tq)}
+.tot{background:rgba(45,212,191,.12);border:1px solid rgba(45,212,191,.25);border-radius:14px;padding:11px 13px;margin:8px 0 0;font-size:14px;display:none}.tot:not(:empty){display:block}.er{color:var(--no);min-height:1.3em;margin:6px 0}.ro{display:flex;gap:8px}.ro button{flex:1}
+#search-client{margin:0 0 12px}
+/* Animations */
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+.anim .card,.anim .tl button,.anim .nt,.anim .pg{animation:up .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*55ms)}
+.anim .bar i{animation:grow .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:.25s}
+.flash{position:fixed;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;z-index:9;pointer-events:none;animation:okpop 1.1s ease both}
+.flash svg{width:100%;height:100%;fill:rgba(13,7,32,.78);stroke:var(--tq);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.flash circle{stroke-dasharray:145;stroke-dashoffset:145;animation:draw .5s .05s ease forwards}
+.flash path{fill:none;stroke:#fff;stroke-dasharray:40;stroke-dashoffset:40;animation:draw .35s .4s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes okpop{0%{transform:scale(.6);opacity:0}20%{transform:scale(1.06);opacity:1}30%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1.1)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style></head><body>
+<main id="v"></main>
+<nav id="nv" aria-label="Navigation principale"></nav>
+<div id="sh" role="dialog" aria-modal="true"></div>
+<div id="lk" role="dialog" aria-modal="true"></div>
+<script>
+const $ = s => document.querySelector(s);
+const STORAGE_KEY = "bm1";
+const BRICK_TYPES = [
+  ["BR12-2T", "12 à 2 trous"],
+  ["BR15-T", "15 à 2 ou 3 trous"],
+  ["BR15-VIB", "15 vibrée"],
+  ["BR15-P", "15 pleine"],
+  ["BR20-P", "20 pleine"]
+];
+const DEFAULT_WALLETS = [{ id: "fc", n: "Caisse principale" }];
+const TRUCK_MAX_DAYS = 14;
+
+let state, activeView = "home", isUnlocked = false, animNext = true;
+const reduceMotion = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+// Les montants de l'accueil « comptent » jusqu'à leur valeur (à l'ouverture et au changement d'onglet).
+function countUp(root) {
+  root.querySelectorAll("[data-n]").forEach(el => {
+    const to = +el.dataset.n, unit = el.dataset.u || "";
+    if (!to) return;
+    const t0 = performance.now(), dur = 900;
+    const step = t => {
+      const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = fm(to * e) + unit;
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
+
+// Cercle de validation après un enregistrement.
+function flash() {
+  if (reduceMotion()) return;
+  const d = document.createElement("div");
+  d.className = "flash";
+  d.innerHTML = '<svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="23"/><path d="M15 27l8 8 14-16"/></svg>';
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), 1200);
+}
+
+// --- Dates sans décalage UTC / local ---
+function parseDateUTC(iso) {
+  if (!iso || typeof iso !== "string") return null;
+  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return null;
+  const y = +m[1], mo = +m[2] - 1, d = +m[3];
+  const dt = new Date(Date.UTC(y, mo, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo || dt.getUTCDate() !== d) return null;
+  return dt;
+}
+function today() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
+function diffDays(a, b) {
+  const da = parseDateUTC(a), db = parseDateUTC(b);
+  if (!da || !db) return 0;
+  return Math.round((db.getTime() - da.getTime()) / 86400000);
+}
+function addDays(iso, days) {
+  const dt = parseDateUTC(iso);
+  if (!dt) return "";
+  dt.setUTCDate(dt.getUTCDate() + days);
+  return `${dt.getUTCDate()}/${dt.getUTCMonth() + 1}`;
+}
+
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const fm = n => (+n || 0).toLocaleString("fr-FR", { maximumFractionDigits: 2 });
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const normBrick = b => (b === "BR15-2T" || b === "BR15-3T") ? "BR15-T" : b;
+const isBrick = c => BRICK_TYPES.some(t => t[0] === normBrick(c));
+const isBulk = c => c === "SAB" || c === "PDC";
+const isItem = c => isBrick(c) || isBulk(c) || c === "CIM";
+const itemName = code => {
+  if (code === "SAB") return "sable";
+  if (code === "PDC") return "poussière";
+  if (code === "CIM") return "ciment";
+  const found = BRICK_TYPES.find(x => x[0] === normBrick(code));
+  return found ? "brique " + found[1] : String(code || "");
+};
+
+// --- Validation de schéma (par type d'événement) ---
+const num = x => typeof x === "number" && isFinite(x);
+const str = x => typeof x === "string";
+const validLines = ls => Array.isArray(ls) && ls.length > 0 && ls.every(l => l && isItem(l.it) && num(+l.n) && num(+l.pu));
+// Une ancienne vente (1 produit) est lue comme une facture à une seule ligne.
+const saleLines = e => Array.isArray(e.lines)
+  ? e.lines.map(l => ({ it: l.it, n: +l.n, pu: +l.pu }))
+  : [{ it: e.it, n: +e.n, pu: +e.pu }];
+const VALIDATORS = {
+  void: e => str(e.of),
+  cash: e => num(e.a),
+  cbuy: e => num(+e.q) && num(+e.u),
+  prod: e => isBrick(e.b) && num(+e.s) && num(+e.n),
+  bstock: e => isBrick(e.b) && num(+e.n),
+  edit: e => str(e.of) && e.p && typeof e.p === "object" && str(e.txt) && (e.p.lines === undefined || validLines(e.p.lines)),
+  deliv: e => str(e.of) && num(+e.n) && (e.li === undefined || num(e.li)),
+  loss: e => isItem(e.it) && num(+e.n),
+  arr: e => isBulk(e.m) && num(+e.u),
+  use: e => isBulk(e.m) && num(+e.n),
+  close: e => str(e.of),
+  sale: e => str(e.cl) && (validLines(e.lines) || (isItem(e.it) && num(+e.n) && num(+e.pu)))
+};
+
+function normalizeState(raw) {
+  const base = { pin: null, exp: 0, wal: [...DEFAULT_WALLETS], L: [] };
+  if (!raw || typeof raw !== "object") return base;
+  const pin = str(raw.pin) && raw.pin.length > 0 ? raw.pin : null;
+  const exp = num(raw.exp) ? raw.exp : 0;
+  const wal = Array.isArray(raw.wal) && raw.wal.length > 0
+    ? raw.wal.filter(w => w && str(w.id) && str(w.n))
+    : [...DEFAULT_WALLETS];
+  if (wal.length === 0) wal.push(...DEFAULT_WALLETS);
+  const L = Array.isArray(raw.L)
+    ? raw.L.filter(e => e && typeof e === "object" && str(e.g) && VALIDATORS[e.t] && parseDateUTC(e.d) && VALIDATORS[e.t](e))
+    : [];
+  return { pin, exp, wal, L };
+}
+
+function loadState() {
+  try { state = normalizeState(JSON.parse(localStorage.getItem(STORAGE_KEY))); }
+  catch (e) { state = normalizeState(null); }
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch (e) { alert("Sauvegarde impossible : stockage plein ou bloqué. Exporte tes données maintenant."); }
+}
+
+// Pas de repli silencieux : sans crypto.subtle (page non sécurisée), on refuse.
+async function hashPin(pin) {
+  if (!(window.crypto && crypto.subtle)) {
+    throw Error("PIN indisponible : ouvre l’application en HTTPS (ou installe-la depuis Chrome).");
+  }
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("bm" + pin));
+  return [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, "0")).join("");
+}
+
+// --- Moteur comptable & stocks ---
+function calc() {
+  const voidedGroups = new Set(state.L.filter(e => e.t === "void").map(e => e.of));
+  const events = state.L
+    .filter(e => e.t !== "void" && !voidedGroups.has(e.g))
+    .sort((a, b) => a.d.localeCompare(b.d) || (a.ts || 0) - (b.ts || 0));
+
+  const bal = {}, br = {}, lots = {}, P = [], A = [], AR = [], sl = {}, dts = {};
+  const bcost = {}, bprod = {};
+  state.wal.forEach(w => { bal[w.id] = 0; });
+  BRICK_TYPES.forEach(t => { br[t[0]] = 0; lots[t[0]] = []; bcost[t[0]] = 0; bprod[t[0]] = 0; });
+
+  let cementQty = 0, cementVal = 0, lastCementUnitCost = 0, orphanSandOrDust = false;
+  let monthIn = 0, monthOut = 0, earlyDelivered = 0;
+  const curToday = today();
+  const curMonth = curToday.slice(0, 7);
+
+  const avgCementCost = () => (cementQty > 0 && cementVal > 0) ? (cementVal / cementQty) : lastCementUnitCost;
+  const openTruck = m => AR.find(x => x.m === m && !x.cl);
+
+  const takeCement = qty => {
+    const unitCost = avgCementCost();
+    const beforeQty = cementQty;
+    cementQty -= qty;
+    if (beforeQty > 0) {
+      cementVal = Math.max(0, cementVal - unitCost * Math.min(beforeQty, qty));
+    }
+    if (cementQty > 0 && cementVal > 0) lastCementUnitCost = cementVal / cementQty;
+    return unitCost;
+  };
+
+  const consumeStock = (item, qty, date, checkMaturity) => {
+    if (item === "CIM") {
+      takeCement(qty);
+    } else if (isBulk(item)) {
+      const truck = openTruck(item);
+      if (truck) truck.s += qty; else orphanSandOrDust = true;
+    } else {
+      const code = normBrick(item);
+      br[code] = (br[code] || 0) - qty;
+      let rem = qty;
+      for (const lot of (lots[code] || [])) {
+        if (rem <= 0) break;
+        const take = Math.min(lot.n, rem);
+        lot.n -= take;
+        rem -= take;
+        if (checkMaturity && diffDays(lot.d, date) < 3 && diffDays(date, curToday) <= 7) earlyDelivered += take;
+      }
+    }
+  };
+
+  // Passe 1 : ventes et dettes potentielles
+  events.forEach(e => {
+    if (e.t === "sale") {
+      const ls = saleLines(e);
+      sl[e.g] = { ...e, lines: ls, dl: ls.map(() => 0), pd: 0, hs: [[e.d, "Commande", `${ls.map(l => `${fm(l.n)} × ${itemName(l.it)}`).join(", ")} = ${fm(ls.reduce((a, l) => a + l.n * l.pu, 0))} FC`]] };
+    } else if (e.t === "cbuy" && (+e.dt || 0) > 0) {
+      dts[e.g] = { g: e.g, d: e.d, lab: `Ciment : ${fm(e.q)} sacs`, tot: +e.dt, pd: 0 };
+    } else if (e.t === "arr" && (+e.dt || 0) > 0) {
+      dts[e.g] = { g: e.g, d: e.d, lab: `Camion de ${itemName(e.m)}`, tot: +e.dt, pd: 0 };
+    }
+  });
+
+  // Passe 2 : flux financiers, stocks, livraisons
+  events.forEach(e => {
+    if (e.t === "cash") {
+      const wId = bal.hasOwnProperty(e.w) ? e.w : state.wal[0].id;
+      bal[wId] = (bal[wId] || 0) + e.a;
+      if (e.d.slice(0, 7) === curMonth) {
+        if (e.a > 0) monthIn += e.a; else monthOut -= e.a;
+      }
+      if (e.sg && sl[e.sg]) {
+        sl[e.sg].pd += e.a;
+        sl[e.sg].hs.push([e.d, "Paiement", `+${fm(e.a)} FC`]);
+      } else if (e.sg && dts[e.sg]) {
+        dts[e.sg].pd += Math.abs(e.a);
+      }
+    } else if (e.t === "cbuy") {
+      const q = +e.q || 0, u = +e.u || 0;
+      if (cementQty < 0) {
+        const netQty = cementQty + q;
+        cementQty = netQty;
+        if (netQty > 0 && q > 0) {
+          const unitPrice = u > 0 ? (u / q) : lastCementUnitCost;
+          cementVal = netQty * unitPrice;
+          if (unitPrice > 0) lastCementUnitCost = unitPrice;
+        } else cementVal = 0;
+      } else {
+        cementQty += q;
+        if (u > 0) cementVal += u;
+        else if (lastCementUnitCost > 0) cementVal += q * lastCementUnitCost;
+        if (cementQty > 0 && cementVal > 0) lastCementUnitCost = cementVal / cementQty;
+      }
+    } else if (e.t === "prod") {
+      const s = +e.s || 0, n = +e.n || 0;
+      const unitCost = takeCement(s);
+      const bCode = normBrick(e.b);
+      br[bCode] = (br[bCode] || 0) + n;
+      lots[bCode].push({ d: e.d, n });
+      if (n > 0) { bcost[bCode] += unitCost * s; bprod[bCode] += n; }
+      P.push({ ...e, cost: unitCost * s });
+    } else if (e.t === "bstock") {
+      const bCode = normBrick(e.b), n = +e.n || 0;
+      br[bCode] = (br[bCode] || 0) + n;
+      lots[bCode].push({ d: "1970-01-01", n });
+    } else if (e.t === "edit") {
+      const s = sl[e.of];
+      if (s && e.p) {
+        if (e.p.cl) s.cl = e.p.cl;
+        if (Array.isArray(e.p.lines)) {
+          s.lines = e.p.lines.map(l => ({ it: l.it, n: +l.n, pu: +l.pu }));
+          while (s.dl.length < s.lines.length) s.dl.push(0);
+        } else if (s.lines[0]) {
+          if (e.p.n != null) s.lines[0].n = +e.p.n;
+          if (e.p.pu != null) s.lines[0].pu = +e.p.pu;
+        }
+        s.hs.push([e.d, "Correction", e.txt]);
+      }
+    } else if (e.t === "deliv") {
+      const s = sl[e.of];
+      const li = e.li || 0;
+      if (s && s.lines[li]) {
+        s.dl[li] = (s.dl[li] || 0) + (+e.n);
+        s.hs.push([e.d, "Livraison", `${fm(e.n)} × ${itemName(s.lines[li].it)} livrés (total ${fm(s.dl[li])} / ${fm(s.lines[li].n)})`]);
+        consumeStock(s.lines[li].it, +e.n, e.d, true);
+      }
+    } else if (e.t === "loss") {
+      consumeStock(e.it, +e.n, e.d, false);
+    } else if (e.t === "arr") {
+      AR.push({ g: e.g, m: e.m, d: e.d, c: +e.u || 0, s: 0, u: 0, cl: 0 });
+    } else if (e.t === "use") {
+      const truck = openTruck(e.m);
+      if (truck) truck.u += +e.n; else orphanSandOrDust = true;
+    } else if (e.t === "close") {
+      const truck = AR.find(x => x.g === e.of);
+      if (truck) truck.cl = 1;
+    }
+  });
+
+  const SL = Object.values(sl).reverse().map(s => {
+    const tot = s.lines.reduce((a, l) => a + l.n * l.pu, 0);
+    const rem = Math.max(0, tot - s.pd);
+    const dlOk = s.lines.every((l, i) => (s.dl[i] || 0) >= l.n - 1e-9);
+    const ok = dlOk && s.pd >= tot - 1e-9;
+    return { ...s, tot, rem, dlOk, ok };
+  });
+
+  if (cementQty < -1e-9) A.push(`Ciment : stock négatif (${fm(cementQty)} sacs). Il manque une entrée de stock.`);
+  if (orphanSandOrDust) A.push("Du sable ou de la poussière est sorti sans arrivage ouvert. Enregistre l’arrivage du camion.");
+
+  // Camions restés ouverts trop longtemps
+  AR.filter(a => !a.cl).forEach(a => {
+    const age = diffDays(a.d, curToday);
+    a.age = age;
+    if (age > TRUCK_MAX_DAYS) A.push(`Camion de ${itemName(a.m)} ouvert depuis ${age} jours : clôture-le si le tas est fini, sinon le coût par pousse-pousse sera faussé.`);
+  });
+
+  BRICK_TYPES.forEach(t => {
+    if (br[t[0]] < -1e-9) A.push(`Briques ${t[1]} : stock négatif (${fm(br[t[0]])}). Il manque du stock de départ ou une production.`);
+  });
+
+  const DT = Object.values(dts).map(x => ({ ...x, rem: Math.max(0, x.tot - x.pd) }));
+  const totalSupplierDebt = DT.reduce((acc, x) => acc + x.rem, 0);
+  if (totalSupplierDebt > 0) A.push(`${fm(totalSupplierDebt)} FC restent à payer aux fournisseurs.`);
+
+  SL.forEach(s => {
+    if (s.pd > s.tot + 1e-9) A.push(`${s.cl} : paiement supérieur au total (+${fm(s.pd - s.tot)} FC).`);
+    s.lines.forEach((l, i) => {
+      if ((s.dl[i] || 0) > l.n + 1e-9) A.push(`${s.cl} : ${itemName(l.it)} livré en trop (+${fm(s.dl[i] - l.n)}).`);
+    });
+  });
+
+  const dueFromClients = SL.reduce((acc, s) => acc + s.rem, 0);
+  const undeliveredCount = SL.filter(s => !s.dlOk).length;
+  if (dueFromClients > 0) A.push(`${fm(dueFromClients)} FC restent à encaisser auprès des clients.`);
+  if (undeliveredCount > 0) A.push(`${undeliveredCount} commande(s) pas encore entièrement livrée(s).`);
+
+  const ST = {}, BC = {};
+  BRICK_TYPES.forEach(t => {
+    let se = 0, cu = 0;
+    lots[t[0]].forEach(l => {
+      if (l.n > 0) {
+        const k = diffDays(l.d, curToday);
+        if (k < 1) se += l.n; else if (k < 3) cu += l.n;
+      }
+    });
+    ST[t[0]] = { se, cu, pr: Math.max(0, br[t[0]] - se - cu) };
+    BC[t[0]] = bprod[t[0]] > 0 ? bcost[t[0]] / bprod[t[0]] : 0;
+  });
+
+  if (earlyDelivered > 0) A.push(`${fm(earlyDelivered)} brique(s) livrée(s) avant la fin du séchage et de la cure.`);
+
+  return { bal, br, P, q: cementQty, cmp: avgCementCost(), A, AR, SL, mi: monthIn, mo: monthOut, du: dueFromClients, DT, ST, BC };
+}
+
+// --- Écriture et annulation ---
+function post(entries) {
+  const g = uid();
+  entries.forEach(e => {
+    state.L.push({
+      id: uid(), g, ts: Date.now(), ...e,
+      ...(e.of === "@" ? { of: g } : {}),
+      ...(e.sg === "@" ? { sg: g } : {})
+    });
+  });
+  saveState();
+  render();
+  flash();
+}
+
+function voidGroup(g) {
+  const toVoid = new Set([g]);
+  let added = true;
+  while (added) {
+    added = false;
+    state.L.forEach(e => {
+      if (e.t !== "void" && !toVoid.has(e.g) && (toVoid.has(e.of) || toVoid.has(e.sg))) {
+        toVoid.add(e.g);
+        added = true;
+      }
+    });
+  }
+  const msg = toVoid.size > 1
+    ? `Annuler cette opération et les ${toVoid.size - 1} livraison(s), paiement(s) ou correction(s) qui s’y rattachent ?`
+    : "Annuler cette opération ? Elle restera dans le journal, barrée.";
+  if (!confirm(msg)) return;
+  toVoid.forEach(targetG => {
+    state.L.push({ id: uid(), g: uid(), t: "void", of: targetG, d: today(), ts: Date.now() });
+  });
+  saveState();
+  render();
+}
+
+// --- Feuilles modales ---
+function closeSheet() {
+  const sh = $("#sh");
+  sh.classList.remove("on");
+  sh.innerHTML = "";
+}
+
+function openSheet(title, fields, onSubmit, livePreview) {
+  const sh = $("#sh");
+  sh.innerHTML = `<form class="sheet"><h2>${esc(title)}</h2>${fields.map(f => {
+    if (f.o && f.o.length === 1) return `<input type="hidden" name="${esc(f.k)}" value="${esc(f.o[0][0])}">`;
+    return `<label>${esc(f.l)}${f.o
+      ? `<select name="${esc(f.k)}">${f.o.map(o => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join("")}</select>`
+      : `<input name="${esc(f.k)}" type="${f.t || "number"}" step="any" value="${esc(f.v ?? "")}"${f.r === 0 ? "" : " required"}>`
+    }</label>`;
+  }).join("")}<p class="tot" id="lv"></p><p class="er" id="er"></p><div class="ro"><button type="button" class="b2" id="btn-close-sh">Fermer</button><button class="b">Enregistrer</button></div></form>`;
+
+  sh.classList.add("on");
+  $("#btn-close-sh").onclick = closeSheet;
+  sh.onclick = e => { if (e.target === sh) closeSheet(); };
+
+  const form = $("#sh form");
+  const getValues = () => Object.fromEntries(new FormData(form));
+  if (livePreview) {
+    const updatePreview = () => { $("#lv").innerHTML = livePreview(getValues()); };
+    form.oninput = updatePreview;
+    updatePreview();
+  }
+  form.onsubmit = e => {
+    e.preventDefault();
+    Promise.resolve()
+      .then(() => onSubmit(getValues()))
+      .then(closeSheet)
+      .catch(err => { $("#er").textContent = err.message; });
+  };
+  const firstInput = form.querySelector("input:not([type=hidden]), select");
+  if (firstInput) firstInput.focus();
+}
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && $("#sh").classList.contains("on")) closeSheet();
+});
+
+// --- Helpers formulaires ---
+const dateField = () => ({ k: "d", l: "Date", t: "date", v: today() });
+const walletOptions = () => state.wal.map(w => [w.id, w.n]);
+const supplierPayOptions = () => [["", "Pas encore payé (dette fournisseur)"], ...walletOptions()];
+const itemOptions = (onlyStockable = false) => [
+  ...BRICK_TYPES.map(t => [t[0], "Brique " + t[1]]),
+  ...(onlyStockable ? [] : [["SAB", "Sable (pousse-pousse)"], ["PDC", "Poussière (pousse-pousse)"]]),
+  ["CIM", "Ciment (sac)"]
+];
+const cashOutEntry = (w, amount, label, d) => w ? [{ d, t: "cash", w, a: -amount, lab: label }] : [];
+const assertPositive = (val, msg = "Saisis une quantité supérieure à 0.") => { if (!(val > 0)) throw Error(msg); };
+const assertNonNegative = (val, msg = "Saisis un montant valide (0 ou plus).") => { if (!(val >= 0)) throw Error(msg); };
+const assertValidDate = d => { if (!parseDateUTC(d)) throw Error("Saisis une date valide."); };
+
+// --- Actions métier ---
+function fCim() {
+  openSheet("Acheter du ciment", [
+    dateField(),
+    { k: "q", l: "Sacs de 50 kg" },
+    { k: "p", l: "Prix total (FC)" },
+    { k: "w", l: "Payé depuis", o: supplierPayOptions() }
+  ], d => {
+    assertValidDate(d.d);
+    const q = +d.q, p = +d.p;
+    assertPositive(q);
+    assertNonNegative(p);
+    post([{ d: d.d, t: "cbuy", q, u: p, dt: d.w ? 0 : p }, ...cashOutEntry(d.w, p, "Achat de ciment", d.d)]);
+  });
+}
+
+function fPro() {
+  openSheet("Enregistrer une production", [
+    dateField(),
+    { k: "b", l: "Type de brique", o: BRICK_TYPES },
+    { k: "s", l: "Sacs de ciment utilisés" },
+    { k: "n", l: "Briques obtenues" }
+  ], d => {
+    assertValidDate(d.d);
+    const s = +d.s, n = +d.n;
+    assertNonNegative(s, "Nombre de sacs invalide.");
+    assertNonNegative(n, "Nombre de briques invalide.");
+    if (!(s > 0 || n > 0)) throw Error("Saisis les sacs ou les briques.");
+    post([{ d: d.d, t: "prod", b: d.b, s, n }]);
+  }, d => {
+    const readyStr = addDays(d.d, 3);
+    const r = (+d.s > 0 && +d.n > 0) ? `Rendement : <b>${fm(d.n / d.s)}</b> briques par sac<br>` : "";
+    return readyStr ? r + `Prêtes à vendre le <b>${readyStr}</b> (1 jour de séchage + 2 jours de cure)` : r;
+  });
+}
+
+function fDep() {
+  openSheet("Enregistrer une dépense", [
+    dateField(),
+    { k: "c", l: "Catégorie", o: ["Main-d’œuvre", "Eau / carburant", "Transport", "Maintenance / outils", "Loyer / charges", "Autre"].map(x => [x, x]) },
+    { k: "a", l: "Montant (FC)" },
+    { k: "w", l: "Payé depuis", o: walletOptions() },
+    { k: "x", l: "Note (facultatif)", t: "text", r: 0 }
+  ], d => {
+    assertValidDate(d.d);
+    const a = +d.a;
+    assertPositive(a, "Saisis un montant supérieur à 0.");
+    post([{ d: d.d, t: "cash", w: d.w, a: -a, lab: "Dépense : " + d.c + (d.x.trim() ? " — " + d.x.trim() : "") }]);
+  });
+}
+
+function fDet(g) {
+  const x = calc().DT.find(y => y.g === g);
+  if (!x) return;
+  openSheet("Payer un fournisseur", [
+    dateField(),
+    { k: "a", l: `Montant payé (FC) — reste ${fm(x.rem)}`, v: x.rem > 0 ? x.rem : "" },
+    { k: "w", l: "Payé depuis", o: walletOptions() }
+  ], d => {
+    assertValidDate(d.d);
+    const a = +d.a;
+    assertPositive(a, "Saisis un montant supérieur à 0.");
+    post([{ d: d.d, t: "cash", w: d.w, a: -a, sg: g, lab: "Règlement fournisseur : " + x.lab }]);
+  }, d => {
+    const r = x.rem - (+d.a || 0);
+    return r <= 0 ? "<b>Dette soldée</b>" : `Après ce paiement, il reste <b>${fm(r)} FC</b>`;
+  });
+}
+
+// Feuille « facture » : plusieurs lignes (produit, quantité, prix) dans un seul formulaire.
+function openInvoice(o) {
+  const sh = $("#sh");
+  const lines = o.lines.map(l => ({ ...l }));
+  const lockN = o.lockN || 0;
+  const lineHtml = (l, i) => {
+    const locked = i < lockN;
+    return `<div class="card" style="margin:10px 0 0;padding:12px"><div class="tp"><b>Ligne ${i + 1}</b>${!locked && lines.length > 1 ? `<button type="button" class="b2" style="padding:4px 12px" data-rm="${i}">Retirer</button>` : ""}</div>
+    ${locked
+      ? `<p><b>${esc(itemName(l.it))}</b></p>`
+      : `<label>Produit<select data-i="${i}" data-f="it">${itemOptions().map(x => `<option value="${esc(x[0])}"${x[0] === l.it ? " selected" : ""}>${esc(x[1])}</option>`).join("")}</select></label>`}
+    <label>Quantité<input type="number" step="any" data-i="${i}" data-f="n" value="${esc(l.n ?? "")}"></label>
+    <label>Prix unitaire (FC)<input type="number" step="any" data-i="${i}" data-f="pu" value="${esc(l.pu ?? "")}"></label>
+    ${o.deliver ? `<label>Livré maintenant<input type="number" step="any" data-i="${i}" data-f="l" value="${esc(l.l ?? "")}"></label>` : ""}</div>`;
+  };
+  sh.innerHTML = `<form class="sheet"><h2>${esc(o.title)}</h2>
+    ${o.date ? `<label>Date<input name="d" type="date" value="${today()}" required></label>` : ""}
+    <label>Client (facultatif)<input name="c" type="text" value="${esc(o.client || "")}"></label>
+    <div id="ln"></div>
+    <button type="button" class="b2" id="addl" style="width:100%;margin-top:10px">+ Ajouter une ligne</button>
+    ${o.deliver ? `<button type="button" class="b2" id="allv" style="width:100%;margin-top:8px">Tout livrer maintenant</button>` : ""}
+    ${o.pay ? `<label>Payé maintenant (FC)<input name="a" type="number" step="any"></label><label>Encaissé dans<select name="w">${walletOptions().map(w => `<option value="${esc(w[0])}">${esc(w[1])}</option>`).join("")}</select></label>` : ""}
+    <p class="tot" id="lv"></p><p class="er" id="er"></p><div class="ro"><button type="button" class="b2" id="btn-close-sh">Fermer</button><button class="b">Enregistrer</button></div></form>`;
+  sh.classList.add("on");
+  $("#btn-close-sh").onclick = closeSheet;
+  sh.onclick = e => { if (e.target === sh) closeSheet(); };
+
+  const form = $("#sh form");
+  const draw = () => { $("#ln").innerHTML = lines.map(lineHtml).join(""); };
+  const preview = () => {
+    const t = lines.reduce((a, l) => a + (+l.n || 0) * (+l.pu || 0), 0);
+    const paid = +(form.elements.a && form.elements.a.value) || 0;
+    $("#lv").innerHTML = t > 0
+      ? (o.pay ? `Total : <b>${fm(t)} FC</b> · Reste à payer : <b>${fm(Math.max(0, t - paid))} FC</b>` : `Nouveau total : <b>${fm(t)} FC</b>`)
+      : "";
+  };
+  form.addEventListener("input", e => {
+    const t = e.target;
+    if (t.dataset && t.dataset.f) lines[+t.dataset.i][t.dataset.f] = t.value;
+    preview();
+  });
+  form.addEventListener("click", e => {
+    const rm = e.target.closest("[data-rm]");
+    if (rm) { lines.splice(+rm.dataset.rm, 1); draw(); preview(); }
+  });
+  $("#addl").onclick = () => { lines.push({ it: BRICK_TYPES[0][0], n: "", pu: "", l: "" }); draw(); preview(); };
+  if (o.deliver) $("#allv").onclick = () => { lines.forEach(l => { l.l = l.n; }); draw(); preview(); };
+  form.onsubmit = e => {
+    e.preventDefault();
+    Promise.resolve()
+      .then(() => o.onSubmit(Object.fromEntries(new FormData(form)), lines))
+      .then(closeSheet)
+      .catch(err => { $("#er").textContent = err.message; });
+  };
+  draw();
+  preview();
+}
+
+function fVen() {
+  openInvoice({
+    title: "Enregistrer une vente", date: true, deliver: true, pay: true, client: "",
+    lines: [{ it: BRICK_TYPES[0][0], n: "", pu: "", l: "" }],
+    onSubmit: (d, lines) => {
+      assertValidDate(d.d);
+      const c = (d.c || "").trim() || "Client comptant";
+      const L = [], dv = [];
+      lines.forEach((x, i) => {
+        const n = +x.n, pu = +x.pu, l = +x.l || 0;
+        assertPositive(n, `Ligne ${i + 1} : saisis une quantité supérieure à 0.`);
+        assertNonNegative(pu, `Ligne ${i + 1} : le prix unitaire doit être positif ou nul.`);
+        assertNonNegative(l, `Ligne ${i + 1} : la quantité livrée ne peut pas être négative.`);
+        if (l > n + 1e-9) throw Error(`Ligne ${i + 1} : livraison supérieure à la quantité.`);
+        L.push({ it: x.it, n, pu });
+        if (l > 0) dv.push({ d: d.d, t: "deliv", of: "@", li: i, it: x.it, n: l });
+      });
+      const a = +d.a || 0;
+      assertNonNegative(a, "Le montant payé ne peut pas être négatif.");
+      post([
+        { d: d.d, t: "sale", cl: c, lines: L },
+        ...dv,
+        ...(a > 0 ? [{ d: d.d, t: "cash", w: d.w, a, sg: "@", lab: "Vente à " + c }] : [])
+      ]);
+    }
+  });
+}
+
+function fLiv(g) {
+  const s = calc().SL.find(x => x.g === g);
+  if (!s) return;
+  const open = s.lines.map((l, i) => ({ l, i, r: l.n - (s.dl[i] || 0) })).filter(x => x.l.n > 0 && x.r > 1e-9);
+  if (!open.length) return;
+  openSheet("Pointer des livraisons", [
+    dateField(),
+    ...open.map(x => ({ k: "l" + x.i, l: `${itemName(x.l.it)} — reste ${fm(x.r)} (0 = rien livré)`, v: x.r, r: 0 }))
+  ], d => {
+    assertValidDate(d.d);
+    const es = [];
+    open.forEach(x => {
+      const n = +d["l" + x.i] || 0;
+      assertNonNegative(n, "La quantité livrée ne peut pas être négative.");
+      if (n > 0) es.push({ d: d.d, t: "deliv", of: g, li: x.i, it: x.l.it, n });
+    });
+    if (!es.length) throw Error("Saisis au moins une quantité livrée.");
+    post(es);
+  });
+}
+
+function fPay(g) {
+  const s = calc().SL.find(x => x.g === g);
+  if (!s) return;
+  openSheet("Noter un paiement", [
+    dateField(),
+    { k: "a", l: `Montant payé (FC) — reste ${fm(s.rem)}`, v: s.rem > 0 ? s.rem : "" },
+    { k: "w", l: "Encaissé dans", o: walletOptions() }
+  ], d => {
+    assertValidDate(d.d);
+    const a = +d.a;
+    assertPositive(a, "Saisis un montant supérieur à 0.");
+    post([{ d: d.d, t: "cash", w: d.w, a, sg: g, lab: "Paiement de " + s.cl }]);
+  }, d => {
+    const r = s.rem - (+d.a || 0);
+    return r <= 0 ? "<b>Payé en totalité</b>" : `Après ce paiement, il reste <b>${fm(r)} FC</b>`;
+  });
+}
+
+function fArr() {
+  openSheet("Nouvel arrivage (camion)", [
+    dateField(),
+    { k: "m", l: "Matière", o: [["SAB", "Sable"], ["PDC", "Poussière de caillasse"]] },
+    { k: "p", l: "Coût total du camion (FC)" },
+    { k: "w", l: "Payé depuis", o: supplierPayOptions() }
+  ], d => {
+    assertValidDate(d.d);
+    const p = +d.p;
+    assertNonNegative(p);
+    post([{ d: d.d, t: "arr", m: d.m, u: p, dt: d.w ? 0 : p }, ...cashOutEntry(d.w, p, "Achat de " + itemName(d.m), d.d)]);
+  });
+}
+
+function closeTruckAction(g) {
+  if (confirm("Le tas est terminé ? Le coût par pousse-pousse sera calculé.")) post([{ d: today(), t: "close", of: g }]);
+}
+
+function fPer() {
+  openSheet("Sortie ou perte", [
+    dateField(),
+    { k: "i", l: "Quoi", o: itemOptions() },
+    { k: "n", l: "Quantité (pousse-pousse pour sable ou poussière)" },
+    { k: "x", l: "Motif", o: [["fabrication", "Fabrication"], ["perte", "Perte ou casse"], ["autre", "Autre"]] }
+  ], d => {
+    assertValidDate(d.d);
+    const n = +d.n;
+    assertPositive(n);
+    post([isBulk(d.i)
+      ? { d: d.d, t: "use", m: d.i, n, lab: d.x }
+      : { d: d.d, t: "loss", it: d.i, n, lab: d.x }
+    ]);
+  });
+}
+
+function fIni() {
+  openSheet("Stock de départ", [
+    dateField(),
+    { k: "i", l: "Quoi", o: itemOptions(true) },
+    { k: "n", l: "Quantité (sacs ou briques)" },
+    { k: "p", l: "Valeur totale en FC (sans elle, le coût moyen du sac sera faussé)", r: 0 }
+  ], d => {
+    assertValidDate(d.d);
+    const n = +d.n;
+    assertPositive(n);
+    const p = +d.p || 0;
+    assertNonNegative(p);
+    post([d.i === "CIM"
+      ? { d: d.d, t: "cbuy", q: n, u: p, dt: 0 }
+      : { d: d.d, t: "bstock", b: d.i, n }
+    ]);
+  });
+}
+
+function fEd(g) {
+  const s = calc().SL.find(x => x.g === g);
+  if (!s) return;
+  openInvoice({
+    title: "Corriger la facture", client: s.cl, lockN: s.lines.length,
+    lines: s.lines.map(l => ({ it: l.it, n: l.n, pu: l.pu })),
+    onSubmit: (d, lines) => {
+      const L = [];
+      lines.forEach((x, i) => {
+        const n = +x.n, pu = +x.pu, isNew = i >= s.lines.length;
+        if (isNew && !(n > 0)) return;
+        assertNonNegative(n, `Ligne ${i + 1} : quantité invalide.`);
+        assertNonNegative(pu, `Ligne ${i + 1} : le prix unitaire doit être positif ou nul.`);
+        L.push({ it: x.it, n, pu });
+      });
+      if (!L.some(l => l.n > 0)) throw Error("La facture doit garder au moins une ligne avec une quantité.");
+      const t = L.reduce((a, l) => a + l.n * l.pu, 0);
+      post([{
+        d: today(), t: "edit", of: g,
+        p: { cl: (d.c || "").trim() || s.cl, lines: L },
+        txt: `${L.filter(l => l.n > 0).map(l => `${fm(l.n)} × ${itemName(l.it)}`).join(", ")} = ${fm(t)} FC`
+      }]);
+    }
+  });
+}
+
+// --- Vues ---
+function getJournalGroups() {
+  const map = new Map();
+  const voided = new Set(state.L.filter(e => e.t === "void").map(e => e.of));
+  state.L.forEach(e => {
+    if (e.t !== "void") {
+      if (!map.has(e.g)) map.set(e.g, []);
+      map.get(e.g).push(e);
+    }
+  });
+  return [...map].reverse().map(([g, a]) => ({ g, a, v: voided.has(g), m: a.find(e => e.t !== "cash") || a[0] }));
+}
+
+function eventLabel(e) {
+  if (e.t === "cbuy") return `Ciment : +${fm(e.q)} sacs`;
+  if (e.t === "prod") return `${fm(e.n)} ${itemName(e.b)} (${fm(e.s)} sacs)`;
+  if (e.t === "sale") return esc(`Vente ${e.cl} : ` + saleLines(e).map(l => `${fm(l.n)} × ${itemName(l.it)}`).join(", "));
+  if (e.t === "deliv") return `Livraison : ${fm(e.n)}${e.it ? " " + itemName(e.it) : ""}`;
+  if (e.t === "edit") return `Correction de commande : ${esc(e.txt)}`;
+  if (e.t === "arr") return `Arrivage de ${itemName(e.m)}`;
+  if (e.t === "close") return "Camion terminé";
+  if (e.t === "use" || e.t === "loss") return `Sortie ${itemName(e.m || e.it)} : ${fm(e.n)} (${esc(e.lab)})`;
+  if (e.t === "bstock") return `Stock de départ : ${fm(e.n)} × ${itemName(e.b)}`;
+  return esc(e.lab);
+}
+
+function jLabel(g) {
+  const dv = g.a.filter(e => e.t === "deliv");
+  return g.m.t === "deliv" && dv.length > 1
+    ? "Livraison : " + dv.map(e => `${fm(e.n)}${e.it ? " " + itemName(e.it) : ""}`).join(", ")
+    : eventLabel(g.m);
+}
+
+function groupAmount(G) {
+  const c = G.a.find(e => e.t === "cash");
+  return c ? `${c.a > 0 ? "+" : "−"}${fm(Math.abs(c.a))} FC` : "";
+}
+
+const TOOLS = [
+  ["🛒", "Vendre", "fVen"],
+  ["🧱", "Produire", "fPro"],
+  ["📦", "Acheter du ciment", "fCim"],
+  ["🚚", "Arrivage sable ou poussière", "fArr"],
+  ["💸", "Dépenser", "fDep"],
+  ["⚠️", "Sortie ou perte", "fPer"],
+  ["📋", "Stock de départ", "fIni"]
+];
+
+function renderHome(C) {
+  const readyBricks = Object.values(C.ST).reduce((a, x) => a + x.pr, 0);
+  const backupDue = state.L.length > 0 && (Date.now() - state.exp > 604800000);
+  const totalCash = Object.values(C.bal).reduce((a, b) => a + b, 0);
+
+  return `<section class="hero">
+    <p>Encaissé ce mois (Solde caisse : ${fm(totalCash)} FC)</p>
+    <h2 data-n="${C.mi}" data-u=" FC">${fm(C.mi)} FC</h2>
+    <div class="wl">
+      <span>Dépensé ce mois<b data-n="${C.mo}">${fm(C.mo)}</b></span>
+      <span>Reste à encaisser<b data-n="${C.du}">${fm(C.du)}</b></span>
+    </div>
+    <div class="st3">
+      <div><b data-n="${readyBricks}">${fm(readyBricks)}</b>briques prêtes à vendre</div>
+      <div><b data-n="${C.q}">${fm(C.q)}</b>sacs de ciment</div>
+      <div><b>${C.q > 0 && C.cmp > 0 ? fm(C.cmp) : "—"}</b>FC le sac (moyenne)</div>
+    </div>
+  </section>
+  <div class="in">
+    ${backupDue ? `<div class="nt">Aucune sauvegarde depuis plus de 7 jours.<br><button class="b2" style="margin-top:8px" data-act="ex">Exporter maintenant</button></div>` : ""}
+    ${C.A.length ? `<div class="nt"><b>À surveiller</b><br>${C.A.map(esc).join("<br>")}</div>` : ""}
+    <div class="tl">${TOOLS.map(t => `<button data-act="${t[2]}"><i>${t[0]}</i>${t[1]}</button>`).join("")}</div>
+    <h3>Stock de briques</h3>
+    <div class="card">${BRICK_TYPES.map(t => {
+      const s = C.ST[t[0]], bc = C.BC[t[0]];
+      return `<div class="row"><span>${t[1]}<br><small>séchage ${fm(s.se)} · cure ${fm(s.cu)}${bc > 0 ? ` · coût ciment ≈ ${fm(bc)} FC/brique` : ""}</small></span><b>${fm(s.pr)} prêtes</b></div>`;
+    }).join("")}</div>
+    <h3>Sable et poussière</h3>
+    <div class="card">${C.AR.slice(-4).reverse().map(a => `<div class="row"><span>${itemName(a.m)} · ${esc(a.d.slice(5))}<br><small>${a.cl ? `terminé : ${fm(a.s + a.u)} pousse-pousse, ${fm(a.c / ((a.s + a.u) || 1))} FC l’unité` : `en cours depuis ${fm(a.age || 0)} j : ${fm(a.s)} vendus, ${fm(a.u)} utilisés`}</small></span>${a.cl ? "" : `<button class="b2" data-act="closeTruck" data-g="${esc(a.g)}">Camion terminé</button>`}</div>`).join("") || `<small>Aucun arrivage.</small>`}</div>
+    <h3>Derniers lots</h3>
+    <div class="card">${C.P.length ? `<table><tr><th>Date</th><th>Brique</th><th>Sacs</th><th>Briques</th><th>Par sac</th><th>FC/br.</th><th>État</th></tr>${C.P.slice(-6).reverse().map(p => {
+      const age = diffDays(p.d, today());
+      const status = age < 1 ? "Séchage" : age < 3 ? "Cure" : "Prêt";
+      return `<tr><td>${esc(p.d.slice(5))}</td><td>${itemName(p.b).replace("brique ", "")}</td><td>${fm(p.s)}</td><td>${fm(p.n)}</td><td>${p.s > 0 ? fm(p.n / p.s) : "—"}</td><td>${p.cost > 0 && p.n > 0 ? fm(p.cost / p.n) : "—"}</td><td>${status}</td></tr>`;
+    }).join("")}</table><p><small>FC/br. = coût du ciment seulement, sans main-d’œuvre ni sable.</small></p>` : `<small>Aucun lot. Enregistre ta première production.</small>`}</div>
+  </div>`;
+}
+
+function renderSuivi(C) {
+  const L = [...C.SL].sort((a, b) => Number(a.ok) - Number(b.ok));
+  const lineRow = (s, l, i) => {
+    if (!(l.n > 0)) return "";
+    const dl = s.dl[i] || 0;
+    const bc = isBrick(l.it) ? C.BC[normBrick(l.it)] : 0;
+    return `<div class="row" style="display:block"><div class="tp"><b>${esc(itemName(l.it))}</b><span>${fm(l.n)} × ${fm(l.pu)} = <b>${fm(l.n * l.pu)} FC</b></span></div>
+      <div class="bar"><i style="width:${Math.min(100, dl / l.n * 100)}%"></i></div>
+      <small>Livré ${fm(dl)} / ${fm(l.n)}${dl >= l.n - 1e-9 ? " · tout livré" : ""}${bc > 0 ? ` · marge estimée (ciment seul) ${fm((l.pu - bc) * l.n)} FC` : ""}</small></div>`;
+  };
+  return `<div class="pg">Suivi des commandes</div>
+  <div class="in">
+    <input id="search-client" placeholder="Rechercher un client ou un produit">
+    ${L.length ? L.map(s => `<div class="card" data-c="${esc((s.cl + " " + s.lines.map(l => itemName(l.it)).join(" ")).toLowerCase())}">
+      <div class="tp"><b>${esc(s.cl)}</b><span class="tag ${s.ok ? "ok" : ""}">${s.ok ? "Terminée" : "En cours"}</span></div>
+      <small>${esc(s.d)}</small>
+      ${s.lines.map((l, i) => lineRow(s, l, i)).join("")}
+      <p>Total facture : <b>${fm(s.tot)} FC</b></p>
+      <div class="bar pay"><i style="width:${Math.min(100, s.tot > 0 ? (s.pd / s.tot * 100) : 100)}%"></i></div>
+      <small>Payé ${fm(s.pd)} FC${s.rem > 0 ? ` · reste ${fm(s.rem)} FC` : " · payé en totalité"}</small>
+      <details><summary>Historique (${s.hs.length})</summary>${s.hs.map(x => `<div class="row"><span>${esc(x[1])}<br><small>${esc(x[0])}</small></span><b>${esc(x[2])}</b></div>`).join("")}</details>
+      <div class="two">
+        <button class="b2" data-act="fEd" data-g="${esc(s.g)}">Corriger</button>
+        ${!s.dlOk ? `<button class="b2" data-act="fLiv" data-g="${esc(s.g)}">Pointer des livraisons</button>` : ""}
+        ${s.rem > 0 ? `<button class="b2" data-act="fPay" data-g="${esc(s.g)}">Noter un paiement</button>` : ""}
+      </div>
+    </div>`).join("") : `<div class="card"><small>Aucune commande. Enregistre une vente depuis l’accueil.</small></div>`}
+    ${C.DT.filter(x => x.rem > 0).length ? `<h3>Dettes fournisseurs</h3>${C.DT.filter(x => x.rem > 0).map(x => `<div class="card">
+      <div class="tp"><b>${esc(x.lab)}</b><span class="tag">À payer</span></div>
+      <p>${esc(x.d)} · total ${fm(x.tot)} FC</p>
+      <small>Payé ${fm(x.pd)} FC · reste ${fm(x.rem)} FC</small>
+      <div class="two"><button class="b2" data-act="fDet" data-g="${esc(x.g)}">Noter un paiement</button></div>
+    </div>`).join("")}` : ""}
+  </div>`;
+}
+
+function renderJournal() {
+  const G = getJournalGroups();
+  return `<div class="pg">Journal</div>
+  <div class="in">
+    <div class="card">${G.length ? G.slice(0, 150).map(g => `<div class="row ${g.v ? "x" : ""}">
+      <span>${jLabel(g)}<br><small>${esc(g.m.d)}${g.v ? " · annulée" : ""}</small></span>
+      <span style="text-align:right">${groupAmount(g)}${g.v ? "" : `<br><button class="b2" style="padding:3px 10px;font-size:12px" data-act="voidGroup" data-g="${esc(g.g)}">Annuler</button>`}</span>
+    </div>`).join("") : `<small>Aucune opération enregistrée.</small>`}</div>
+  </div>`;
+}
+
+function renderSettings() {
+  return `<div class="pg">Réglages</div>
+  <div class="in">
+    <h3>Sécurité</h3>
+    <p><small>Le PIN masque seulement l’écran : il ne chiffre pas les données et n’empêche pas un accès technique à l’appareil.</small></p>
+    <div class="two">
+      <button class="b2" data-act="fPin">${state.pin ? "Changer le code PIN" : "Définir un code PIN"}</button>
+      ${state.pin ? `<button class="b2" data-act="removePin">Retirer le PIN</button>` : ""}
+    </div>
+    <h3>Sauvegarde</h3>
+    <div class="two">
+      <button class="b" data-act="ex">Exporter</button>
+      <label class="b2" style="margin:0;text-align:center;color:var(--ink)">Importer<input id="import-file" type="file" accept="application/json" hidden></label>
+    </div>
+    <p><small>Dernier export : ${state.exp ? new Date(state.exp).toLocaleDateString("fr-FR") : "jamais"}. Les données restent sur cet appareil.</small></p>
+  </div>`;
+}
+
+// --- PIN, import / export ---
+function fPin() {
+  openSheet("Code PIN", [{ k: "p", l: "4 chiffres ou plus", t: "password" }], async d => {
+    if (!/^\d{4,}$/.test(d.p)) throw Error("Utilise au moins 4 chiffres.");
+    state.pin = await hashPin(d.p);
+    isUnlocked = true;
+    saveState();
+    render();
+  });
+}
+
+function downloadFile(name, text) {
+  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// « PIN oublié » : une sauvegarde est téléchargée AVANT de retirer le PIN.
+function forgotPin() {
+  if (prompt("Une sauvegarde sera téléchargée, puis le PIN retiré. Tape RETIRER pour continuer.") === "RETIRER") {
+    downloadFile("briqueterie-avant-retrait-pin-" + today() + ".json", JSON.stringify(state));
+    state.pin = null;
+    isUnlocked = true;
+    saveState();
+    render();
+  }
+}
+
+function removePin() {
+  if (confirm("Retirer le code PIN ?")) {
+    state.pin = null;
+    saveState();
+    render();
+  }
+}
+
+function exportBackup() {
+  downloadFile("briqueterie-" + today() + ".json", JSON.stringify(state));
+  state.exp = Date.now();
+  saveState();
+  render();
+}
+
+function rawExport() {
+  downloadFile("briqueterie-brut-" + today() + ".json", localStorage.getItem(STORAGE_KEY) || "{}");
+}
+
+function importBackup(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.L) || !Array.isArray(parsed.wal)) throw Error("Format invalide");
+      const clean = normalizeState(parsed);
+      const dropped = parsed.L.length - clean.L.length;
+      let msg = "Remplacer toutes les données actuelles par cette sauvegarde ?";
+      if (dropped > 0) msg += `\n\nAttention : ${dropped} opération(s) invalide(s) seront ignorée(s).`;
+      if (!confirm(msg)) return;
+      state = clean;
+      saveState();
+      render();
+    } catch (_) {
+      alert("Fichier invalide.");
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = "";
+}
+
+function go(v) {
+  activeView = v;
+  animNext = true;
+  render();
+  scrollTo(0, 0);
+}
+
+function renderLockScreen() {
+  const lk = $("#lk");
+  lk.classList.add("on");
+  lk.innerHTML = `<form class="sheet"><h2>Code PIN</h2><input id="pn" type="password" inputmode="numeric" autocomplete="off" required><p class="er" id="le"></p><button class="b" style="width:100%">Ouvrir</button><button type="button" class="b2" style="width:100%;margin-top:8px" id="btn-forgot-pin">PIN oublié</button></form>`;
+  $("#btn-forgot-pin").onclick = forgotPin;
+  $("#lk form").onsubmit = async e => {
+    e.preventDefault();
+    try {
+      if (await hashPin($("#pn").value) === state.pin) {
+        isUnlocked = true;
+        render();
+      } else {
+        $("#le").textContent = "Code incorrect.";
+        $("#pn").value = "";
+      }
+    } catch (err) {
+      $("#le").textContent = err.message;
+    }
+  };
+  $("#pn").focus();
+}
+
+// --- Événements ---
+const ACTIONS = {
+  fVen, fPro, fCim, fArr, fDep, fPer, fIni, fPin,
+  ex: exportBackup, rawEx: rawExport, removePin,
+  closeTruck: g => closeTruckAction(g),
+  fEd: g => fEd(g), fLiv: g => fLiv(g), fPay: g => fPay(g), fDet: g => fDet(g),
+  voidGroup: g => voidGroup(g)
+};
+
+$("#v").addEventListener("click", e => {
+  const btn = e.target.closest("[data-act]");
+  if (!btn) return;
+  if (ACTIONS[btn.dataset.act]) ACTIONS[btn.dataset.act](btn.dataset.g);
+});
+
+$("#v").addEventListener("input", e => {
+  if (e.target.id === "search-client") {
+    const v = e.target.value.toLowerCase();
+    document.querySelectorAll("[data-c]").forEach(c => { c.style.display = c.dataset.c.includes(v) ? "" : "none"; });
+  }
+});
+
+$("#v").addEventListener("change", e => { if (e.target.id === "import-file") importBackup(e); });
+
+function render() {
+  if (state.pin && !isUnlocked) return renderLockScreen();
+  const lk = $("#lk");
+  lk.classList.remove("on");
+  lk.innerHTML = "";
+  try {
+    const C = calc();
+    const openOrders = C.SL.filter(s => !s.ok).length;
+    $("#v").innerHTML =
+      activeView === "home" ? renderHome(C) :
+      activeView === "sv" ? renderSuivi(C) :
+      activeView === "jr" ? renderJournal() :
+      renderSettings();
+    $("#nv").innerHTML = [
+      ["home", "Accueil"],
+      ["sv", "Suivi" + (openOrders ? ` (${openOrders})` : "")],
+      ["jr", "Journal"],
+      ["st", "Réglages"]
+    ].map(t => `<button class="${t[0] === activeView ? "on" : ""}" data-nav="${t[0]}">${t[1]}</button>`).join("");
+    const v = $("#v");
+    const anim = animNext && !reduceMotion();
+    v.classList.toggle("anim", anim);
+    if (anim) {
+      v.querySelectorAll(".pg,.card,.tl button,.nt").forEach((el, i) => el.style.setProperty("--i", Math.min(i, 12)));
+      countUp(v);
+    }
+    animNext = false;
+  } catch (err) {
+    // Mode sans échec : les données ne sont jamais effacées, on propose de les exporter.
+    $("#nv").innerHTML = "";
+    $("#v").innerHTML = `<div class="in"><div class="nt"><b>Erreur d’affichage</b><br>${esc(err.message)}<br>Tes données sont intactes. Exporte-les pour les sauvegarder.<div class="two"><button class="b" data-act="rawEx">Exporter les données brutes</button></div></div></div>`;
+  }
+}
+
+$("#nv").addEventListener("click", e => {
+  const btn = e.target.closest("[data-nav]");
+  if (btn) go(btn.dataset.nav);
+});
+
+loadState();
+render();
+try { navigator.storage.persist(); } catch (e) {}
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+}
+</script></body></html>
